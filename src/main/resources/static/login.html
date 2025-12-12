@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Portuário</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Login</h2>
+
+    <div id="msgError" class="error"></div>
+    <div id="msgSuccess" class="success"></div>
+
+    <input id="username" type="text" placeholder="Usuário">
+    <input id="password" type="password" placeholder="Senha">
+
+    <button onclick="logar()">Entrar</button>
+</div>
+
+<script>
+async function logar() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const msgError = document.getElementById("msgError");
+    const msgSuccess = document.getElementById("msgSuccess");
+
+    msgError.style.display = "none";
+    msgSuccess.style.display = "none";
+
+    const response = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+        msgError.innerText = data.error;
+        msgError.style.display = "block";
+        return;
+    }
+
+    msgSuccess.innerText = "Login realizado!";
+    msgSuccess.style.display = "block";
+
+    localStorage.setItem("userId", data.userId);
+
+    setTimeout(() => {
+        window.location.href = "/dashboard";
+    }, 1500);
+}
+</script>
+
+</body>
+</html>

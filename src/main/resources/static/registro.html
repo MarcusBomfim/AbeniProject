@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Movimentação</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Registrar Movimentação</h2>
+
+    <label>Tipo do Veículo</label>
+    <select id="tipoVeiculo">
+        <option value="CAMINHÃO">Caminhão</option>
+        <option value="NAVIO">Navio</option>
+    </select>
+
+    <label>Identificação (Placa ou IMO)</label>
+    <input type="text" id="identificacao">
+
+    <label>Empresa</label>
+    <input type="text" id="empresa">
+
+    <label>Descrição da Carga</label>
+    <input type="text" id="descricaoCarga">
+
+    <label>Peso (kg)</label>
+    <input type="number" id="pesoCarga">
+
+    <label>Tipo de Evento</label>
+    <select id="tipoEvento">
+        <option value="CHEGADA">Chegada</option>
+        <option value="SAIDA">Saída</option>
+    </select>
+
+    <label>Origem</label>
+    <input type="text" id="origem">
+
+    <label>Destino</label>
+    <input type="text" id="destino">
+
+    <label>Data e Hora</label>
+    <input type="datetime-local" id="dataHora">
+
+    <button onclick="registrar()">Registrar</button>
+    <div id="msg" class="success"></div>
+</div>
+
+<script>
+async function registrar() {
+    const msg = document.getElementById("msg");
+    msg.innerHTML = "";
+    msg.className = "";
+
+    const veiculo = {
+        tipo: document.getElementById("tipoVeiculo").value,
+        identificacao: document.getElementById("identificacao").value,
+        empresa: document.getElementById("empresa").value
+    };
+
+    const veiculoResp = await fetch("/api/veiculos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(veiculo)
+    });
+    const veiculoData = await veiculoResp.json();
+
+    const carga = {
+        descricao: document.getElementById("descricaoCarga").value,
+        pesoKg: document.getElementById("pesoCarga").value
+    };
+    const cargaResp = await fetch("/api/cargas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(carga)
+    });
+    const cargaData = await cargaResp.json();
+
+    const movimentacao = {
+        veiculo: { id: veiculoData.id },
+        carga: { id: cargaData.id },
+        tipoEvento: document.getElementById("tipoEvento").value,
+        dataHora: document.getElementById("dataHora").value,
+        origem: document.getElementById("origem").value,
+        destino: document.getElementById("destino").value
+    };
+
+    const movResp = await fetch("/api/movimentacoes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(movimentacao)
+    });
+
+    if (movResp.ok) {
+        msg.innerHTML = "Movimentação registrada com sucesso!";
+        msg.className = "success";
+    } else {
+        msg.innerHTML = "Erro ao registrar movimentação.";
+        msg.className = "error";
+    }
+}
+</script>
+
+</body>
+</html>
