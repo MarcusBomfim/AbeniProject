@@ -27,14 +27,21 @@ public class AuthController {
     public Map<String, Object> register(@RequestBody Usuario user) {
         Map<String, Object> resp = new HashMap<>();
 
+        // Verifica se o usuário já existe
         if (usuarioRepository.findByUsername(user.getUsername()) != null) {
             resp.put("error", "Usuário já existe.");
             return resp;
         }
 
+        // Gera hash da senha recebida pelo campo transiente
+        if (user.getPassword() == null || user.getPassword().isEmpty()) {
+            resp.put("error", "Senha não pode ser vazia.");
+            return resp;
+        }
         String hash = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());
-        user.setPassword(hash);
+        user.setSenhaHash(hash);
 
+        // Salva no banco
         usuarioRepository.save(user);
 
         resp.put("message", "Usuário criado com sucesso!");
@@ -46,14 +53,15 @@ public class AuthController {
     public Map<String, Object> login(@RequestBody Usuario user) {
         Map<String, Object> resp = new HashMap<>();
 
+        // Busca usuário pelo username
         Usuario usuarioDB = usuarioRepository.findByUsername(user.getUsername());
-
         if (usuarioDB == null) {
             resp.put("error", "Usuário não encontrado.");
             return resp;
         }
 
-        if (!BCrypt.checkpw(user.getPassword(), usuarioDB.getPassword())) {
+        // Verifica senha com o hash armazenado
+        if (user.getPassword() == null || !BCrypt.checkpw(user.getPassword(), usuarioDB.getSenhaHash())) {
             resp.put("error", "Senha incorreta.");
             return resp;
         }

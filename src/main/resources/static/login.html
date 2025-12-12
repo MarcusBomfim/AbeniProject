@@ -14,10 +14,12 @@
     <div id="msgError" class="error"></div>
     <div id="msgSuccess" class="success"></div>
 
-    <input id="username" type="text" placeholder="Usuário">
-    <input id="password" type="password" placeholder="Senha">
+    <input id="username" type="text" placeholder="Usuário" required>
+    <input id="password" type="password" placeholder="Senha" required>
 
     <button onclick="logar()">Entrar</button>
+
+    <p class="link-cadastro">Não tem uma conta? <a href="cadastro.html">Cadastre-se aqui</a></p>
 </div>
 
 <script>
@@ -31,28 +33,40 @@ async function logar() {
     msgError.style.display = "none";
     msgSuccess.style.display = "none";
 
-    const response = await fetch("/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
-    });
-
-    const data = await response.json();
-
-    if (data.error) {
-        msgError.innerText = data.error;
+    if (!username || !password) {
+        msgError.innerText = "Todos os campos são obrigatórios!";
         msgError.style.display = "block";
         return;
     }
 
-    msgSuccess.innerText = "Login realizado!";
-    msgSuccess.style.display = "block";
+    try {
+        const response = await fetch("http://localhost:8080/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
 
-    localStorage.setItem("userId", data.userId);
+        const data = await response.json();
 
-    setTimeout(() => {
-        window.location.href = "/dashboard";
-    }, 1500);
+        if (data.error) {
+            msgError.innerText = data.error;
+            msgError.style.display = "block";
+            return;
+        }
+
+        msgSuccess.innerText = "Login realizado com sucesso!";
+        msgSuccess.style.display = "block";
+
+        localStorage.setItem("userId", data.userId);
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 1500);
+
+    } catch(err) {
+        msgError.innerText = "Erro ao conectar com o servidor!";
+        msgError.style.display = "block";
+    }
 }
 </script>
 
